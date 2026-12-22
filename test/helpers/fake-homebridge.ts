@@ -2,8 +2,8 @@ import type { API, PlatformAccessory } from 'homebridge';
 // Real HAP objects rather than a hand written fake, so the service and
 // characteristic behaviour the manager relies on is the behaviour Homebridge
 // will actually give it.
-import { Characteristic, HAPStatus, HapStatusError, Service, uuid } from 'hap-nodejs';
-import { PlatformAccessory as HomebridgePlatformAccessory } from 'homebridge/lib/platformAccessory.js';
+import { Characteristic, HAPStatus, HapStatusError, Service, uuid } from '@homebridge/hap-nodejs';
+import { PlatformAccessory as HomebridgePlatformAccessory } from '../../node_modules/homebridge/dist/platformAccessory.js';
 
 export interface FakeApi {
   api: API;

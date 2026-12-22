@@ -45,7 +45,7 @@ function label(
     stdio: 'ignore',
     // The labeller reads the environment a build on GitHub sets, and the
     // suite itself may be running inside one.
-    env: { ...process.env, GITHUB_REF_NAME: '', ...options.env },
+    env: { ...process.env, GITHUB_REF_NAME: '', GITHUB_REF_TYPE: '', ...options.env },
   });
 
   return {
@@ -80,6 +80,12 @@ describe('the build label', () => {
       branch: 'test',
       released: false,
     });
+  });
+
+  it('treats a build on a version tag as released, which is where publishing runs', () => {
+    expect(
+      label(null, { env: { GITHUB_REF_NAME: 'v1.2.3', GITHUB_REF_TYPE: 'tag' } }).info,
+    ).toMatchObject({ branch: null, version: '1.2.3', released: true });
   });
 
   it('treats a stamped version as unreleased, whatever branch it came from', () => {
