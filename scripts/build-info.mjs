@@ -25,7 +25,11 @@ function branchName() {
     // No git at all, which is what an npm install looks like.
   }
   // A build on GitHub checks the branch out detached, and says which it was
-  // here instead. This is how a test tarball knows it is not a release.
+  // here instead. This is how a test tarball knows it is not a release. A build
+  // on a version tag is one: publishing runs there, and a tag is no branch.
+  if (process.env.GITHUB_REF_TYPE === 'tag') {
+    return null;
+  }
   return process.env.GITHUB_REF_NAME || null;
 }
 
