@@ -399,7 +399,7 @@ describe('WebServer without a password', () => {
     });
     await server.start();
 
-    expect(messages.join(' ')).toContain('No web password set');
+    expect(messages.join(' ')).toContain('it has no password');
     // Nothing is served at all, not even the login form, so there is no
     // unprotected surface to reach.
     expect(server.port).toBe(0);
