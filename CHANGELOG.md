@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## Unreleased
 
 - Dependencies updated: vitest to 5, and ws for a security advisory
+- Correct the version in the readme title
 
 ## [3.1.1] - 2026-11-04
 
