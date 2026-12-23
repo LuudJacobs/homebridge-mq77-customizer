@@ -1,7 +1,7 @@
 {
   "name": "homebridge-mq77-customizer",
   "displayName": "MQ77 Customizer",
-  "version": "3.1.1",
+  "version": "3.1.2",
   "description": "Expose MQTT devices to HomeKit and link them together, configured from a web interface instead of a config form.",
   "author": "Luud Jacobs",
   "license": "MIT",
@@ -49,11 +49,11 @@
     "suncalc": "^2.0.2"
   },
   "devDependencies": {
+    "@homebridge/hap-nodejs": "^2.4.0",
     "@types/node": "^22.10.2",
-    "hap-nodejs": "^0.14.3",
-    "homebridge": "^1.8.5",
+    "homebridge": "^2.6.0",
     "jsdom": "^30.0.1",
     "typescript": "^5.7.2",
-    "vitest": "^3.2.7"
+    "vitest": "^5.1.2"
   }
 }

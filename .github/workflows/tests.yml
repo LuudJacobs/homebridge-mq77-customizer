@@ -3,6 +3,17 @@
 #
 # The build workflows compile as part of packing, but a build that succeeds is
 # not the same as tests that pass, and neither of them would have said so.
+#
+# For a plugin that has tests and is written in TypeScript. In a plugin the file is
+# called tests.yml.
+#
+# ---------------------------------------------------------------------------
+# Fill in before use:
+#   <branches>       the branches to test, normally: develop, test, main
+#   <node-version>   '22', quoted. Not the lowest major in package.json
+#                    engines.node: the tools the build runs on need 22
+# ---------------------------------------------------------------------------
+
 name: Tests
 
 on:
@@ -23,8 +34,7 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          # The lowest major still maintained of the three package.json allows.
-          node-version: 22
+          node-version: '22'
           cache: npm
 
       - name: Install

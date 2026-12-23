@@ -1,4 +1,4 @@
-import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
@@ -28,6 +28,7 @@ import type { RulesEngine } from '../rules/engine.js';
 import { parseRule } from '../rules/validate.js';
 import { STATES_SOURCE, type StateToggles } from '../states.js';
 import { equals, readCookie, Sessions } from './auth.js';
+import { PluginServer } from './pluginServer.js';
 
 const PUBLIC_DIR = fileURLToPath(new URL('./public/', import.meta.url));
 const BUILD_INFO = fileURLToPath(new URL('../build-info.json', import.meta.url));
@@ -66,45 +67,25 @@ export interface WebServerDeps {
 }
 
 export class WebServer {
-  private server?: Server;
+  private readonly server: PluginServer;
   private readonly sessions: Sessions;
   private readonly listeners = new Set<ServerResponse>();
 
   constructor(private readonly deps: WebServerDeps) {
     this.sessions = new Sessions(deps.store.sessionSecret());
+    this.server = new PluginServer({
+      port: deps.config.port,
+      password: deps.config.password,
+      log: deps.log,
+      handle: (request, response) => this.handle(request, response),
+    });
   }
 
   async start(): Promise<void> {
-    if (!this.deps.config.password) {
-      this.deps.log.error(
-        'No web password set, refusing to start the web interface. ' +
-          'Add "web": { "password": "..." } to the platform config. ' +
-          'It can switch your devices, so it should not be open to the network.',
-      );
+    // Says in the log itself why the page is off, when it is.
+    if (!(await this.server.start())) {
       return;
     }
-
-    const server = createServer((request, response) => {
-      this.handle(request, response).catch((error: unknown) => {
-        this.deps.log.error(`Request for ${request.url} failed: ${describe(error)}`);
-        if (!response.headersSent) {
-          send(response, 500, { error: 'Internal error' });
-        }
-      });
-    });
-
-    await new Promise<void>((resolve, reject) => {
-      server.once('error', reject);
-      server.listen(this.deps.config.port, () => {
-        server.removeListener('error', reject);
-        resolve();
-      });
-    });
-
-    this.server = server;
-    // Not "localhost": it is browsed from another machine, and saying
-    // localhost sends people to the wrong host when it does not respond.
-    this.deps.log.info(`Web interface listening on port ${this.port}`);
 
     this.deps.catalog.on('state', (update) => this.broadcastState(update));
     this.deps.catalog.on('devices', () => this.broadcast({ type: 'devices' }));
@@ -113,8 +94,7 @@ export class WebServer {
 
   /** The port actually bound, which differs from the configured one when it is 0. */
   get port(): number {
-    const address = this.server?.address();
-    return typeof address === 'object' && address !== null ? address.port : this.deps.config.port;
+    return this.server.port ?? this.deps.config.port;
   }
 
   async stop(): Promise<void> {
@@ -122,13 +102,7 @@ export class WebServer {
       listener.end();
     }
     this.listeners.clear();
-
-    const server = this.server;
-    this.server = undefined;
-    if (!server) {
-      return;
-    }
-    await new Promise<void>((resolve) => server.close(() => resolve()));
+    await this.server.stop();
   }
 
   private async handle(request: IncomingMessage, response: ServerResponse): Promise<void> {
@@ -831,8 +805,4 @@ async function readJson(request: IncomingMessage): Promise<Record<string, unknow
 
 function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-function describe(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
 }
