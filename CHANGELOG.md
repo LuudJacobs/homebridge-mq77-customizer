@@ -6,11 +6,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
-- Dependencies updated: vitest to 5, homebridge to 2 for development, and ws, semver and parse5 for security advisories
-- Correct the version in the readme title
+## [3.1.2] - 2026-12-23
+
+### Changed
+
+- Development and tests run on homebridge 2 and vitest 5
+
+### Fixed
+
 - A released version shows its number in the web interface again, instead of `#v3.1.1`
 - When the port of the web interface is already taken, the log says so in one clear line
 - Stopping Homebridge doesn't wait for a web interface that is still open somewhere
+- The version in the readme title
+
+### Security
+
+- ws, semver and parse5 updated for security advisories
 
 ## [3.1.1] - 2026-11-04
 
