@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+- A test build shows its number beside the branch, like `#test 3.1.2-test.120`
+
 ## [3.1.2] - 2026-12-23
 
 ### Changed

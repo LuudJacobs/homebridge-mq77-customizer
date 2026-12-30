@@ -743,26 +743,40 @@ export function sanitiseExposure(raw: unknown, knownKeys: string[]): DeviceExpos
 /** Single, double and long press. HomeKit has no others. */
 const HOMEKIT_EVENTS = [0, 1, 2];
 
+/** What `dist/build-info.json` holds. */
+export interface BuildInfo {
+  branch: string | null;
+  version: string;
+  released: boolean;
+}
+
+/**
+ * Decides what a build calls itself.
+ *
+ * A released build, or one that cannot name a branch, says its version. A
+ * branch with a stamped version (`3.1.2-test.120`) says both, so a test build
+ * can be told from the one before it. Any other branch says only its name. The
+ * dash is what marks a stamped version, so a branch never passes for a release.
+ */
+export function describeBuild(info: BuildInfo): string {
+  if (info.released || !info.branch) {
+    return info.version;
+  }
+  return info.version.includes('-') ? `#${info.branch} ${info.version}` : `#${info.branch}`;
+}
+
 /**
  * What the header says after the title.
  *
  * A released build says its version. Anything else says which branch it came
- * from, so a page open on a laptop cannot be mistaken for the one running the
- * house.
+ * from, and a test build its number too, so a page open on a laptop cannot be
+ * mistaken for the one running the house.
  */
 let cachedLabel: string | undefined;
 function buildLabel(): string {
   if (cachedLabel === undefined) {
     try {
-      const info = JSON.parse(readFileSync(BUILD_INFO, 'utf8')) as {
-        branch: string | null;
-        version: string;
-        released: boolean;
-      };
-      // An unreleased build says which branch it came from. One that cannot
-      // name a branch says its version, which was stamped for that build and
-      // carries a tail saying as much.
-      cachedLabel = info.released || !info.branch ? info.version : `#${info.branch}`;
+      cachedLabel = describeBuild(JSON.parse(readFileSync(BUILD_INFO, 'utf8')) as BuildInfo);
     } catch {
       // Built without the labeller, which is not worth failing over.
       cachedLabel = '';
