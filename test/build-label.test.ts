@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
+import { describeBuild } from '../src/web/server.js';
+
 const script = fileURLToPath(new URL('../scripts/build-info.mjs', import.meta.url));
 
 /**
@@ -101,5 +103,35 @@ describe('the build label', () => {
     // and sooner or later one would be committed.
     const before = JSON.stringify({ name: 'x', version: '1.2.3', displayName: 'MQ77 Customizer' }, null, 2);
     expect(label('develop').packageJson).toBe(before);
+  });
+});
+
+describe('what the page says', () => {
+  const say = (branch: string | null, version: string, released = false) =>
+    describeBuild({ branch, version, released });
+
+  it('puts the number of a test build beside its branch', () => {
+    expect(say('test', '3.1.2-test.120')).toBe('#test 3.1.2-test.120');
+  });
+
+  it('names another branch with a plain version only by its name', () => {
+    expect(say('develop', '3.1.2')).toBe('#develop');
+  });
+
+  it('does not let a release branch pass for a release', () => {
+    expect(say('release/v3.1.2', '3.1.2')).toBe('#release/v3.1.2');
+  });
+
+  it('says the version of a release', () => {
+    expect(say('main', '3.1.2', true)).toBe('3.1.2');
+    expect(say(null, '3.1.2', true)).toBe('3.1.2');
+  });
+
+  it('says the stamped version when there is no branch', () => {
+    expect(say(null, '3.1.2-test.120')).toBe('3.1.2-test.120');
+  });
+
+  it('says both for main with a stamped version', () => {
+    expect(say('main', '3.1.2-test.120')).toBe('#main 3.1.2-test.120');
   });
 });
